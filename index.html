@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            text-align: center;
+            color: #667eea;
+            font-size: 24px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .story-text {
+            color: #333;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            font-size: 16px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+            font-weight: 600;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .choice-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .hearts {
+            text-align: center;
+            font-size: 30px;
+            margin: 20px 0;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .final-message {
+            text-align: center;
+            font-size: 20px;
+            color: #333;
+            font-weight: 600;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 12px;
+        }
+
+        .emoji {
+            font-size: 40px;
+            display: block;
+            margin: 15px 0;
+        }
+
+        .reset-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 15px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .reset-btn:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="title">Quick Game</h1>
+        <div id="game-content"></div>
+    </div>
+
+    <script>
+        const gameStory = {
+            start: {
+                text: "I need to tell you somethig awesome, Rachel":\n\n\"I made you a quick game. Pick a path and see where it goes.\"\n\nWhat do you do?",
+                choices: [
+                    { text: "Sure, let's see", next: "path" },
+                    { text: "This is weird... but okay", next: "ignore" }
+                ]
+            },
+            ignore: {
+                text: "This is weird, Matthew",
+                choices: [
+                    { text: "Fine, fine", next: "path" }
+                ]
+            },
+            path: {
+                text: "You see three doors:\n\n🚪 Door 1: \"Adventure\"\n🚪 Door 2: \"Laughs\"\n🚪 Door 3: \"Random\"\n\nPick one:",
+                choices: [
+                    { text: "🗺️ Adventure", next: "adventure" },
+                    { text: "😂 Laughs", next: "laughter" },
+                    { text: "🎲 Random", next: "love" }
+                ]
+            },
+            adventure: {
+                text: "Great, Rachel.\n\nIt feels like yesterday we were laying in Snape's living room...\n\nGood times.",
+                choices: [
+                    { text: "Keep going", next: "final" }
+                ]
+            },
+            laughter: {
+                text: "Good pick.\n\nYou think about all the times I annoy you, the times I made you laugh, dinners we have eaten, and all the great memories we have made.\n\nPretty great, honestly.",
+                choices: [
+                    { text: "Continue", next: "final" }
+                ]
+            },
+            love: {
+                text: "Interesting choice.\n\nYou picked the mystery door. Bold. I like it.\n\nTurns out it's not that random after all...",
+                choices: [
+                    { text: "What's next?", next: "final" }
+                ]
+            },
+            final: {
+                text: "So here's the thing...\n\nI could've just texted you a question, but where's the fun in that?\n\nI wanted to make you smile first. And maybe this was a bit much, but whatever. 😊",
+                choices: [
+                    { text: "Okay... what's the question?", next: "question" }
+                ]
+            },
+            question: {
+                text: "",
+                isQuestion: true,
+                choices: [
+                    { text: "Yeah, obviously", next: "yes" },
+                    { text: "Sure 😊", next: "yes" },
+                    { text: "Of course", next: "yes" }
+                ]
+            },
+            yes: {
+                text: "Awesome, Thanks!😊\n\nHappy Valentine's Day!"\n"I love you, Rachel",
+                choices: []
+            }
+        };
+
+        let currentScene = 'start';
+
+        function renderScene(sceneKey) {
+            const scene = gameStory[sceneKey];
+            const content = document.getElementById('game-content');
+            
+            let html = '';
+
+            if (scene.isQuestion) {
+                html += '<div class="final-message">';
+                html += 'Will you be my Valentine?';
+                html += '</div>';
+            } else {
+                html += `<div class="story-text">${scene.text.replace(/\n/g, '<br>')}</div>`;
+            }
+
+            if (scene.choices.length > 0) {
+                html += '<div class="choices">';
+                scene.choices.forEach((choice, index) => {
+                    html += `<button class="choice-btn" onclick="makeChoice('${choice.next}')">${choice.text}</button>`;
+                });
+                html += '</div>';
+            } else {
+                html += '<button class="reset-btn" onclick="resetGame()">Start Over</button>';
+            }
+
+            content.innerHTML = html;
+        }
+
+        function makeChoice(nextScene) {
+            currentScene = nextScene;
+            renderScene(nextScene);
+        }
+
+        function resetGame() {
+            currentScene = 'start';
+            renderScene('start');
+        }
+
+        // Initialize game
+        renderScene('start');
+    </script>
+</body>
+</html>
